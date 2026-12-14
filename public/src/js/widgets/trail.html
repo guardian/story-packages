@@ -110,7 +110,7 @@
 
             <!-- ko ifnot: state.isEmpty -->
                 <div class="element element__headline" data-bind="
-                    html: headline,
+                    html: displayHeadline,
                     css: {'is-empty': meta.snapType() && !meta.headline()}"></div>
 
                 <div class="article__ammends">
@@ -158,7 +158,7 @@
                     <!-- /ko -->
 
                     <span class="trailText" data-bind="
-                        html: meta.trailText() || fields.trailText()"></span>
+                        html: displayTrailText"></span>
                 </div>
             <!-- /ko -->
         </a>
