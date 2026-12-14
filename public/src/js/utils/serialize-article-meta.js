@@ -1,6 +1,25 @@
 import _ from 'underscore';
 import sanitizeHtml from 'utils/sanitize-html';
+import {sanitizePlainText} from 'utils/sanitize-trail-markup';
 import fullTrim from 'utils/full-trim';
+
+const urlFields = [
+    'href', 'imageSrc', 'imageSrcOrigin', 'imageCutoutSrc', 'imageCutoutSrcOrigin', 'snapUri'
+];
+
+function sanitizeField(key, value) {
+    if (!_.isString(value)) {
+        return value;
+    }
+    const trimmed = fullTrim(value);
+    if (key === 'headline' || key === 'trailText' || key === 'customKicker') {
+        return sanitizeHtml(trimmed).trim();
+    }
+    if (urlFields.indexOf(key) !== -1) {
+        return trimmed;
+    }
+    return sanitizePlainText(trimmed).trim();
+}
 
 export default function (article) {
     const cleanMeta = _.chain(article.meta)
@@ -8,7 +27,7 @@ export default function (article) {
         // execute any knockout values:
         .map(p => [p[0], _.isFunction(p[1]) ? p[1]() : p[1]])
         // trim and sanitize strings:
-        .map(p => [p[0], _.isString(p[1]) ? sanitizeHtml(fullTrim(p[1])).trim() : p[1]])
+        .map(p => [p[0], sanitizeField(p[0], p[1])])
         // reject vals that are equivalent to their defaults (if set)
         .filter(p => _.has(article.metaDefaults, p[0]) ? article.metaDefaults[p[0]] !== p[1] : !!p[1])
         // reject vals that are equivalent to the fields (if any) that they're overwriting:

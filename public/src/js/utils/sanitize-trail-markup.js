@@ -14,3 +14,11 @@ export default function sanitizeTrailMarkup(value) {
     }
     return DOMPurify.isSupported ? DOMPurify.sanitize(value, options) : _.escape(value);
 }
+
+export function sanitizePlainText(value) {
+    if (typeof value !== 'string') {
+        return '';
+    }
+    return DOMPurify.isSupported ?
+        DOMPurify.sanitize(value, {ALLOWED_TAGS: [], ALLOWED_ATTR: []}) : _.escape(value);
+}

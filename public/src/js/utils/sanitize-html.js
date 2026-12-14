@@ -1,11 +1,5 @@
-var rx = new RegExp(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi),
-    el = document.createElement('div');
+import sanitizeTrailMarkup from 'utils/sanitize-trail-markup';
 
 export default function(s) {
-    if (typeof s === 'string') {
-        el.innerHTML = s;
-        return el.innerHTML.replace(rx, '');
-    } else {
-        return s;
-    }
+    return typeof s === 'string' ? sanitizeTrailMarkup(s) : s;
 }
