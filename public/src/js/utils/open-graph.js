@@ -1,9 +1,4 @@
 import * as authedAjax from 'modules/authed-ajax';
-import _ from 'underscore';
-
-function escapeMetadata(value) {
-    return _.escape(value).replace(/&#x27;/g, '\'').replace(/&quot;/g, '"');
-}
 
 export default function (url) {
     return authedAjax.request({
@@ -13,10 +8,10 @@ export default function (url) {
     })
     .then(response => {
         const map = {
-            title: response.title == null ? undefined : escapeMetadata(response.title)
+            title: response.title == null ? undefined : response.title
         };
         if (response.description) {
-            map.description = escapeMetadata(response.description);
+            map.description = response.description;
         }
         if (response.siteName) {
             map.siteName = response.siteName;

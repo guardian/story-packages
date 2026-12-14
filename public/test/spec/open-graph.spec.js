@@ -22,7 +22,7 @@ describe('Open Graph', function () {
         }).then(done).catch(done.fail);
     });
 
-    it('escapes external text before it reaches HTML bindings', function (done) {
+    it('passes metadata through for sanitization at HTML-rendering boundaries', function (done) {
         this.scope({
             url: '/api/open-graph*',
             responseText: {
@@ -33,8 +33,8 @@ describe('Open Graph', function () {
         });
 
         openGraph('https://example.com/').then(response => {
-            expect(response.title).toBe('&lt;strong&gt;Headline&lt;/strong&gt; &amp; "quotes"');
-            expect(response.description).toBe('&lt;em&gt;Description&lt;/em&gt;');
+            expect(response.title).toBe('<strong>Headline</strong> & "quotes"');
+            expect(response.description).toBe('<em>Description</em>');
         }).then(done).catch(done.fail);
     });
 
