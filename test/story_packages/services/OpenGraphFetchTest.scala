@@ -35,7 +35,7 @@ class OpenGraphFetchTest extends AnyFlatSpec with Matchers with ScalaFutures wit
       case "/invalid-redirect" =>
         exchange.getResponseHeaders.add("Location", "file:///etc/passwd")
         (302, Array.emptyByteArray)
-      case "/large" => (200, Array.fill[Byte](2 * 1024 * 1024 + 1)(65))
+      case "/large" => (200, Array.fill[Byte](8 * 1024 * 1024 + 1)(65))
       case "/missing" => (404, Array.emptyByteArray)
       case _ => (200, """<title>Fallback</title><meta property="og:title" content="Title">""".getBytes(UTF_8))
     }

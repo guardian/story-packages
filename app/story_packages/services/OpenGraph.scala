@@ -26,7 +26,7 @@ object OpenGraphData {
 
 object OpenGraph {
   private val maxRedirects = 5
-  private val maxBytes = 2 * 1024 * 1024
+  private val maxBytes = 8 * 1024 * 1024
 
   class InvalidDestination(message: String) extends IOException(message)
 
