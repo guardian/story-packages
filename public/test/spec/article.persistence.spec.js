@@ -37,6 +37,30 @@ describe('Article Persistence', function () {
         .catch(done.fail);
     });
 
+    it('sends sanitized metadata when saving an article', function (done) {
+        const collection = {setPending: jasmine.createSpy('setPending')};
+        const group = {parent: collection, parentType: 'Collection', index: 0, front: {mode: () => 'live'}};
+        const article = new Article({
+            id: 'banana',
+            group,
+            meta: {
+                headline: '<strong title="extra">Headline</strong>',
+                trailText: '<em title="extra">Description</em>'
+            }
+        });
+        const update = spyOn(authedAjax, 'updateCollections').and.returnValue(Promise.resolve());
+
+        persistence.article.save(article).then(() => {
+            expect(update.calls.mostRecent().args[0].update.itemMeta).toEqual({
+                group: '0',
+                headline: '<strong>Headline</strong>',
+                trailText: '<em>Description</em>'
+            });
+            expect(collection.setPending).toHaveBeenCalledWith(true);
+            article.dispose();
+        }).then(done).catch(done.fail);
+    });
+
     //Skipping due to issue with build flakyness
     xit('updates the parent collection', function (done) {
         let request;

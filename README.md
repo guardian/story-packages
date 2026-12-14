@@ -43,7 +43,7 @@ dev-nginx setup-app ./nginx/mapping.yml
 Open the repository in your IDE and reopen it in the dev container (in VS Code:
 *Dev Containers: Reopen in Container*). On first creation the container installs the
 pinned tools via `mise`, installs `grunt-cli` and `jspm`, and configures the JSPM GitHub
-registry. 
+registry.
 
 The container sets `DEVCONTAINER=true` and forwards port `9000` to your host. `nginx` is
 *not* configured inside the container - it should have been set up on the host in the step 1.
@@ -185,18 +185,5 @@ Starts `karma` in debug mode, you can connect your browser at [http://localhost:
 You can run a single test going to [http://localhost:9876/debug.html?test=collections](http://localhost:9876/debug.html?test=collections), spec files are inside `public/test/spec`.
 
 You need to have version node version 4.1 or higher installed to be able to run the tests.
-
-### External link metadata
-
-The Clipboard retrieves external link metadata from the authenticated
-`/api/open-graph?url=...` endpoint. The server fetches the page and returns only
-Open Graph title, description and site name as JSON. Fetches accept HTTP(S),
-follow at most five redirects, and are limited to 2 MiB and 15 seconds. The
-endpoint does not restrict destination IP addresses; network egress controls remain
-necessary to prevent access to internal services.
-
-The former `/http/proxy/` endpoint returns HTTP 410 rather than serving external
-HTML from the editor's origin. Editors using an older loaded version of the
-client must refresh after deployment to continue fetching link metadata.
 
 Enjoy!
