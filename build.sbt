@@ -61,6 +61,7 @@ val jacksonOverrides = Seq(
 libraryDependencies ++= jacksonOverrides ++  Seq(
     ws,
     filters,
+    "org.jsoup" % "jsoup" % "1.24.1",
     "software.amazon.awssdk" % "kinesis" % awsV2Version,
     "software.amazon.awssdk" % "cloudwatch" % awsV2Version,
     "software.amazon.awssdk" % "dynamodb-enhanced" % awsV2Version,

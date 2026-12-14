@@ -36,7 +36,7 @@ class AppComponents(context: Context) extends BuiltInComponentsFromContext(conte
   var assetsManager = new AssetsManager(config, isDev)
 
   val defaults = new DefaultsController(config, controllerComponents, wsClient)
-  val faciaProxy = new FaciaContentApiProxy(config, controllerComponents, wsClient)
+  val faciaProxy = new FaciaContentApiProxy(config, controllerComponents, wsClient, materializer)
   val faciaTool = new FaciaToolController(config, controllerComponents, frontsApi, updateActions, database, updatesStream, wsClient)
   val pandaAuth = new PandaAuthController(config, controllerComponents, wsClient)
   val status = new StatusController(config, controllerComponents, wsClient)

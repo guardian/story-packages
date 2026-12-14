@@ -128,16 +128,8 @@ describe('Clipboard', function () {
                     url: /\/api\/proxy\/\?/,
                     status: 404
                 }, {
-                    url: /\/http\/proxy\/.*twitter\.com\/piuccio/,
-                    responseText: `
-                        <html>
-                            <head>
-                                <meta property="og:title" content="OG Title" />
-                                <meta property="og:description" content="Description" />
-                            </head>
-                            <body></body>
-                        </html>
-                    `,
+                    url: '/api/open-graph?url=' + encodeURIComponent('http://twitter.com/piuccio'),
+                    responseText: {title: 'OG Title', description: 'Description', siteName: 'twitter.com'},
                     onAfterComplete: resolve
                 });
 
@@ -148,6 +140,7 @@ describe('Clipboard', function () {
                         }
                     }
                 });
+
             });
         }
         function expectLinkAdded () {
@@ -155,6 +148,37 @@ describe('Clipboard', function () {
             expect(textInside('.element__headline')).toBe('OG Title');
             expect(textInside('.trailText')).toBe('Description');
             expect(textInside('.label--snap-uri')).toBe('http://twitter.com/piuccio');
+        }
+    });
+
+    it('renders external markup as text before and after restoring the clipboard', function (done) {
+        const scope = this.scope;
+        const title = '<strong>Headline</strong>';
+        const description = '<em>Description</em>';
+
+        injectClipboard()
+        .then(clipboard => new Promise(resolve => {
+            scope({
+                url: '/api/open-graph?url=' + encodeURIComponent('https://example.com/'),
+                responseText: {title, description, siteName: 'example.com'},
+                onAfterComplete: resolve
+            });
+            clipboard.onGlobalPaste({
+                originalEvent: {clipboardData: {getData: () => 'https://example.com/'}}
+            });
+        }))
+        .then(() => wait.ms(CONST.detectPendingChangesInClipboard + 100))
+        .then(expectSafeText)
+        .then(injectClipboard)
+        .then(expectSafeText)
+        .then(done)
+        .catch(done.fail);
+
+        function expectSafeText () {
+            expect(textInside('.element__headline')).toBe(title);
+            expect(textInside('.trailText')).toBe(description);
+            expect($('.element__headline strong, .trailText em').length).toBe(0);
+            return Promise.resolve();
         }
     });
 });

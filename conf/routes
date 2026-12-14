@@ -39,6 +39,7 @@ GET         /reindex/draft                           controllers.StoryPackagesCo
 GET         /api/preview/*path                       controllers.FaciaContentApiProxy.capiPreview(path)
 GET         /api/live/*path                          controllers.FaciaContentApiProxy.capiLive(path)
 GET         /http/proxy/*url                         controllers.FaciaContentApiProxy.http(url)
+GET         /api/open-graph                          controllers.FaciaContentApiProxy.openGraph(url: String)
 GET         /json/proxy/*absUrl                      controllers.FaciaContentApiProxy.json(absUrl)
 GET         /ophan/*path                             controllers.FaciaContentApiProxy.ophan(path)
 
