@@ -2,12 +2,15 @@ package story_packages.services
 
 import java.io.{ByteArrayInputStream, IOException}
 import java.net.URI
+import java.nio.charset.{Charset, IllegalCharsetNameException}
 import java.util.Locale
 
 import org.apache.pekko.stream.Materializer
 import org.apache.pekko.stream.scaladsl.Sink
 import org.apache.pekko.util.ByteString
 import org.jsoup.Jsoup
+import play.api.Logger
+import play.api.http.MediaType
 import play.api.libs.json.{Json, OWrites}
 import play.api.libs.ws.WSClient
 
@@ -27,6 +30,7 @@ object OpenGraphData {
 object OpenGraph {
   private val maxRedirects = 5
   private val maxBytes = 8 * 1024 * 1024
+  private val logger = Logger(getClass)
 
   class InvalidDestination(message: String) extends IOException(message)
 
@@ -47,8 +51,27 @@ object OpenGraph {
     host == "theguardian.com" || host == "www.theguardian.com"
   }
 
-  def parse(bytes: Array[Byte], url: URI): OpenGraphData = {
-    val doc = Jsoup.parse(new ByteArrayInputStream(bytes), null, url.toString)
+  private def charset(contentType: Option[String]): Option[String] = {
+    val declared = contentType.flatMap(MediaType.parse.apply).flatMap(_.parameters.collectFirst {
+      case (name, Some(value)) if name.equalsIgnoreCase("charset") => value
+    })
+    declared.flatMap { value =>
+      try {
+        if (Charset.isSupported(value)) Some(value)
+        else {
+          logger.warn(s"Unsupported Open Graph response charset: $value")
+          None
+        }
+      } catch {
+        case _: IllegalCharsetNameException =>
+          logger.warn(s"Invalid Open Graph response charset: $value")
+          None
+      }
+    }
+  }
+
+  def parse(bytes: Array[Byte], url: URI, contentType: Option[String] = None): OpenGraphData = {
+    val doc = Jsoup.parse(new ByteArrayInputStream(bytes), charset(contentType).orNull, url.toString)
     val graph = doc.select("meta[property^=og:]").asScala.map { tag =>
       tag.attr("property") -> Option(tag.attr("content")).filter(_.nonEmpty)
     }.toMap
@@ -96,7 +119,7 @@ object OpenGraph {
                   if (chunk.length > maxBytes - body.length) throw new IOException("Upstream response too large")
                   body ++ chunk
                 }
-                .map(body => parse(body.toArray, original))
+                .map(body => parse(body.toArray, original, response.header("Content-Type")))
             } else {
               response.bodyAsSource.runWith(Sink.cancelled)
               Future.failed(new IOException(s"Upstream returned HTTP $status"))
