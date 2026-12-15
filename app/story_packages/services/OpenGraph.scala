@@ -30,19 +30,24 @@ object OpenGraphData {
 object OpenGraph {
   private val maxRedirects = 5
   private val maxBytes = 8 * 1024 * 1024
+  private val redirectStatuses = Set(301, 302, 303, 307, 308)
   private val logger = Logger(getClass)
 
   class InvalidDestination(message: String) extends IOException(message)
+
+  private def isValidHttpUrl(uri: URI): Boolean = {
+    val scheme = Option(uri.getScheme).map(_.toLowerCase(Locale.ROOT))
+    scheme.exists(s => s == "http" || s == "https") &&
+      uri.getHost != null && uri.getRawUserInfo == null &&
+      uri.getPort <= 65535
+  }
 
   def validateUrl(value: String): URI = {
     val uri = try new URI(value.takeWhile(_ != '#'))
     catch {
       case _: java.net.URISyntaxException => throw new InvalidDestination("Invalid URL")
     }
-    val scheme = Option(uri.getScheme).map(_.toLowerCase(Locale.ROOT))
-    if (!scheme.exists(s => s == "http" || s == "https") ||
-      uri.getHost == null || uri.getRawUserInfo != null ||
-      uri.getPort > 65535) throw new InvalidDestination("Invalid URL")
+    if (!isValidHttpUrl(uri)) throw new InvalidDestination("Invalid URL")
     uri
   }
 
@@ -50,6 +55,10 @@ object OpenGraph {
     val host = uri.getHost.toLowerCase(Locale.ROOT)
     host == "theguardian.com" || host == "www.theguardian.com"
   }
+
+  private def isRedirect(status: Int): Boolean = redirectStatuses.contains(status)
+
+  private def isSuccessful(status: Int): Boolean = status >= 200 && status < 300
 
   private def charset(contentType: Option[String]): Option[String] = {
     val declared = contentType.flatMap(MediaType.parse.apply).flatMap(_.parameters.collectFirst {
@@ -101,7 +110,7 @@ object OpenGraph {
           .stream()
           .flatMap { response =>
             val status = response.status
-            if (Set(301, 302, 303, 307, 308).contains(status)) {
+            if (isRedirect(status)) {
               response.bodyAsSource.runWith(Sink.cancelled)
               Future.fromTry(Try {
                 if (redirects >= maxRedirects) throw new IOException("Too many redirects")
@@ -111,7 +120,7 @@ object OpenGraph {
                   case _: IllegalArgumentException => throw new IOException("Invalid redirect")
                 }
               }).flatMap(request(_, redirects + 1))
-            } else if (status >= 200 && status < 300) {
+            } else if (isSuccessful(status)) {
               response.bodyAsSource
                 .idleTimeout(5.seconds)
                 .completionTimeout(deadline.timeLeft.max(1.nanosecond))

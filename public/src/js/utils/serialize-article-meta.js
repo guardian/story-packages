@@ -7,15 +7,23 @@ const urlFields = [
     'href', 'imageSrc', 'imageSrcOrigin', 'imageCutoutSrc', 'imageCutoutSrcOrigin', 'snapUri'
 ];
 
+function isFormattedTextField(key) {
+    return key === 'headline' || key === 'trailText' || key === 'customKicker';
+}
+
+function isUrlPathField(key) {
+    return urlFields.indexOf(key) !== -1;
+}
+
 function sanitizeField(key, value) {
     if (!_.isString(value)) {
         return value;
     }
     const trimmed = fullTrim(value);
-    if (key === 'headline' || key === 'trailText' || key === 'customKicker') {
+    if (isFormattedTextField(key)) {
         return sanitizeHtml(trimmed).trim();
     }
-    if (urlFields.indexOf(key) !== -1) {
+    if (isUrlPathField(key)) {
         return trimmed;
     }
     return sanitizePlainText(trimmed).trim();

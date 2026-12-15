@@ -40,5 +40,6 @@ class OpenGraphTest extends AnyFlatSpec with Matchers {
     Seq("file:///etc/passwd", "ftp://example.com/", "http://user@example.com/", "http://", "http://example.com:99999/")
       .foreach(value => intercept[OpenGraph.InvalidDestination](OpenGraph.validateUrl(value)))
     OpenGraph.validateUrl("https://example.com/path#fragment").toString should be("https://example.com/path")
+    OpenGraph.validateUrl("HTTP://localhost:65535/").getHost should be("localhost")
   }
 }
