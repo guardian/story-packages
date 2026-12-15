@@ -22,19 +22,19 @@ describe('Open Graph', function () {
         }).then(done).catch(done.fail);
     });
 
-    it('passes metadata through for sanitization at HTML-rendering boundaries', function (done) {
+    it('preserves metadata as text in rich-text fields', function (done) {
         this.scope({
             url: '/api/open-graph*',
             responseText: {
                 title: '<strong>Headline</strong> & "quotes"',
-                description: '<em>Description</em>',
+                description: '<em>Description</em> &lt;literal&gt; \'quoted\'',
                 siteName: 'Example'
             }
         });
 
         openGraph('https://example.com/').then(response => {
-            expect(response.title).toBe('<strong>Headline</strong> & "quotes"');
-            expect(response.description).toBe('<em>Description</em>');
+            expect(response.title).toBe('&lt;strong&gt;Headline&lt;/strong&gt; &amp; "quotes"');
+            expect(response.description).toBe('&lt;em&gt;Description&lt;/em&gt; &amp;lt;literal&amp;gt; \'quoted\'');
         }).then(done).catch(done.fail);
     });
 
