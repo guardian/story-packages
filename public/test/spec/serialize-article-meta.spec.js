@@ -20,10 +20,10 @@ describe('Serialize Article Meta', function () {
         });
     });
 
-    it('uses the formatting allowlist for rich text and plain text for bylines', function () {
+    it('preserves safe HTML and removes dangerous markup in metadata', function () {
         const article = new Article({
             meta: {
-                headline: '<strong title="extra">Headline</strong><img alt="image">',
+                headline: '<strong title="extra" onclick="alert(1)">Headline</strong><img alt="image" onerror="alert(1)">',
                 trailText: '<em title="extra">Description</em><a href="https://example.com/"> link</a>',
                 customKicker: '<b title="extra">Kicker</b>',
                 byline: '<em>Writer</em>'
@@ -31,10 +31,10 @@ describe('Serialize Article Meta', function () {
         });
 
         expect(serialize(article)).toEqual({
-            headline: '<strong>Headline</strong>',
-            trailText: '<em>Description</em> link',
-            customKicker: '<b>Kicker</b>',
-            byline: 'Writer'
+            headline: '<strong title="extra">Headline</strong><img alt="image">',
+            trailText: '<em title="extra">Description</em><a href="https://example.com/"> link</a>',
+            customKicker: '<b title="extra">Kicker</b>',
+            byline: '<em>Writer</em>'
         });
     });
 
@@ -50,9 +50,9 @@ describe('Serialize Article Meta', function () {
     it('sanitizes an edited value when it is serialized', function () {
         const article = new Article({meta: {}});
         const editor = Editor.create({key: 'headline', type: 'text', label: 'headline', editable: true}, article, []);
-        editor.writeText('<b title="extra">Edited</b><img alt="image">');
-        expect(article.meta.headline()).toBe('<b title="extra">Edited</b><img alt="image">');
-        expect(serialize(article)).toEqual({headline: '<b>Edited</b>'});
+        editor.writeText('<b title="extra" onclick="alert(1)">Edited</b>');
+        expect(article.meta.headline()).toBe('<b title="extra" onclick="alert(1)">Edited</b>');
+        expect(serialize(article)).toEqual({headline: '<b title="extra">Edited</b>'});
         editor.dispose();
     });
 
@@ -151,12 +151,12 @@ describe('Serialize Article Meta', function () {
             group: {},
             meta: {supporting: [{
                 id: 'first',
-                meta: {headline: '<strong title="extra">Supporting</strong><img alt="image">'}
+                meta: {headline: '<strong title="extra" onclick="alert(1)">Supporting</strong>'}
             }]}
         });
 
         expect(serialize(article)).toEqual({
-            supporting: [{id: 'first', meta: {headline: '<strong>Supporting</strong>'}}]
+            supporting: [{id: 'first', meta: {headline: '<strong title="extra">Supporting</strong>'}}]
         });
     });
 

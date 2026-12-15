@@ -44,8 +44,8 @@ describe('Article Persistence', function () {
             id: 'banana',
             group,
             meta: {
-                headline: '<strong title="extra">Headline</strong>',
-                trailText: '<em title="extra">Description</em>'
+                headline: '<strong title="extra" onclick="alert(1)">Headline</strong>',
+                trailText: '<em title="extra" onclick="alert(1)">Description</em>'
             }
         });
         const update = spyOn(authedAjax, 'updateCollections').and.returnValue(Promise.resolve());
@@ -53,8 +53,8 @@ describe('Article Persistence', function () {
         persistence.article.save(article).then(() => {
             expect(update.calls.mostRecent().args[0].update.itemMeta).toEqual({
                 group: '0',
-                headline: '<strong>Headline</strong>',
-                trailText: '<em>Description</em>'
+                headline: '<strong title="extra">Headline</strong>',
+                trailText: '<em title="extra">Description</em>'
             });
             expect(collection.setPending).toHaveBeenCalledWith(true);
             article.dispose();

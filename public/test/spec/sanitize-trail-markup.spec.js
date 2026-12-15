@@ -2,14 +2,18 @@ import sanitizeTrailMarkup from 'utils/sanitize-trail-markup';
 import DOMPurify from 'dompurify';
 
 describe('Trail markup', function () {
-    it('preserves supported formatting and removes attributes', function () {
-        expect(sanitizeTrailMarkup('<b title="extra">Bold</b> <em>emphasis</em><br>'))
-            .toBe('<b>Bold</b> <em>emphasis</em><br>');
+    it('preserves HTML formatting and safe attributes', function () {
+        expect(sanitizeTrailMarkup('<b title="extra">Bold</b> <span class="note">Note</span>' +
+            '<a href="https://example.com/">Link</a>'))
+            .toBe('<b title="extra">Bold</b> <span class="note">Note</span>' +
+                '<a href="https://example.com/">Link</a>');
     });
 
-    it('removes unsupported elements and preserves escaped text', function () {
-        expect(sanitizeTrailMarkup('<img alt="image"><a href="https://example.com/">Link</a> &lt;em&gt;'))
-            .toBe('Link &lt;em&gt;');
+    it('removes dangerous markup and preserves escaped text', function () {
+        expect(sanitizeTrailMarkup('<script>alert(1)</script><img src="x" onerror="alert(1)">' +
+            '<a href="javascript:alert(1)" onclick="alert(1)">Link</a>' +
+            '<svg><circle onload="alert(1)"></circle></svg> &lt;em&gt;'))
+            .toBe('<img src="x"><a>Link</a> &lt;em&gt;');
         expect(sanitizeTrailMarkup(undefined)).toBe('');
     });
 

@@ -1,15 +1,10 @@
 import _ from 'underscore';
 import sanitizeHtml from 'utils/sanitize-html';
-import {sanitizePlainText} from 'utils/sanitize-trail-markup';
 import fullTrim from 'utils/full-trim';
 
 const urlFields = [
     'href', 'imageSrc', 'imageSrcOrigin', 'imageCutoutSrc', 'imageCutoutSrcOrigin', 'snapUri'
 ];
-
-function isFormattedTextField(key) {
-    return key === 'headline' || key === 'trailText' || key === 'customKicker';
-}
 
 function isUrlPathField(key) {
     return urlFields.indexOf(key) !== -1;
@@ -20,13 +15,10 @@ function sanitizeField(key, value) {
         return value;
     }
     const trimmed = fullTrim(value);
-    if (isFormattedTextField(key)) {
-        return sanitizeHtml(trimmed).trim();
-    }
     if (isUrlPathField(key)) {
         return trimmed;
     }
-    return sanitizePlainText(trimmed).trim();
+    return sanitizeHtml(trimmed).trim();
 }
 
 export default function (article) {

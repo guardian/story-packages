@@ -153,8 +153,8 @@ describe('Clipboard', function () {
 
     it('renders external markup as text before and after restoring the clipboard', function (done) {
         const scope = this.scope;
-        const title = '<strong>Headline</strong>';
-        const description = '<em>Description</em>';
+        const title = '<strong>Headline</strong><img src=x onerror="alert(1)">';
+        const description = '<em>Description</em><img src=x onerror="alert(1)">';
 
         injectClipboard()
         .then(clipboard => new Promise(resolve => {
@@ -177,7 +177,7 @@ describe('Clipboard', function () {
         function expectSafeText () {
             expect(textInside('.element__headline')).toBe(title);
             expect(textInside('.trailText')).toBe(description);
-            expect($('.element__headline strong, .trailText em').length).toBe(0);
+            expect($('.element__headline strong, .element__headline img, .trailText em, .trailText img').length).toBe(0);
             return Promise.resolve();
         }
     });
