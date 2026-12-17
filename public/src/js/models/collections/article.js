@@ -15,6 +15,7 @@ define([
     'utils/mediator',
     'utils/open-graph',
     'utils/populate-observables',
+    'utils/sanitize-trail-markup',
     'utils/serialize-article-meta',
     'utils/snap',
     'utils/url-abs-path',
@@ -43,6 +44,7 @@ define([
         mediator,
         openGraph,
         populateObservables,
+        sanitizeTrailMarkup,
         serializeArticleMeta,
         snap,
         urlAbsPath,
@@ -63,6 +65,7 @@ define([
         asObservableProps = asObservableProps.default;
         serializeArticleMeta = serializeArticleMeta.default;
         populateObservables = populateObservables.default;
+        sanitizeTrailMarkup = sanitizeTrailMarkup.default;
         mediator = mediator.default;
         humanTime = humanTime.default;
         visitedArticleStorage = visitedArticleStorage.default;
@@ -154,6 +157,14 @@ define([
                 } else {
                     return '{ ' + meta.customKicker() + ' }';
                 }
+            }, this);
+
+            this.displayHeadline = ko.pureComputed(function() {
+                return sanitizeTrailMarkup(this.headline());
+            }, this);
+
+            this.displayTrailText = ko.pureComputed(function() {
+                return sanitizeTrailMarkup(this.meta.trailText() || this.fields.trailText());
             }, this);
 
             this.headlineLength = ko.pureComputed(function() {

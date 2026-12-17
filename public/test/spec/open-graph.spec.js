@@ -9,84 +9,50 @@ describe('Open Graph', function () {
         this.scope.clear();
     });
 
-    it('fetches data from open graph - off site', function (done) {
+    it('fetches metadata using an encoded URL', function (done) {
+        const url = 'https://example.com/page?one=1&two=2#part';
         this.scope({
-            url: '/http/proxy/*',
+            url: '/api/open-graph?url=' + encodeURIComponent(url),
             status: 200,
-            responseText: `
-                <html><head>
-                <meta property="og:title" content="oddly shaped fruit" />
-                <meta property="og:description" content="elongated and yellow" />
-                <meta property="og:site_name" content="fruit" />
-                <title>Banana</title>
-                </head><body>Hello</body></html>
-            `
+            responseText: {title: 'Title', description: 'Description', siteName: 'Example'}
         });
 
-        openGraph('offSite').then(response => {
-            expect(response).toEqual({
-                title: 'oddly shaped fruit',
-                description: 'elongated and yellow',
-                siteName: 'fruit'
-            });
-        })
-        .then(done)
-        .catch(done.fail);
+        openGraph(url).then(response => {
+            expect(response).toEqual({title: 'Title', description: 'Description', siteName: 'Example'});
+        }).then(done).catch(done.fail);
     });
 
-    it('fetches data from innerHTML - off site', function (done) {
+    it('preserves metadata as text in rich-text fields', function (done) {
         this.scope({
-            url: '/http/proxy/*',
-            status: 200,
-            responseText: `
-                <html><head>
-                <title>Banana</title>
-                </head><body>Hello</body></html>
-            `
+            url: '/api/open-graph*',
+            responseText: {
+                title: '<strong>Headline</strong> & "quotes"',
+                description: '<em>Description</em> &lt;literal&gt; \'quoted\'',
+                siteName: 'Example'
+            }
         });
 
-        openGraph('http://www.offsite.com/page').then(response => {
-            expect(response).toEqual({
-                title: 'Banana',
-                siteName: 'offsite.com'
-            });
-        })
-        .then(done)
-        .catch(done.fail);
+        openGraph('https://example.com/').then(response => {
+            expect(response.title).toBe('&lt;strong&gt;Headline&lt;/strong&gt; &amp; "quotes"');
+            expect(response.description).toBe('&lt;em&gt;Description&lt;/em&gt; &amp;lt;literal&amp;gt; \'quoted\'');
+        }).then(done).catch(done.fail);
     });
 
-    it('fetches data from site - guardian', function (done) {
+    it('handles missing metadata', function (done) {
         this.scope({
-            url: '/http/proxy/*',
-            status: 200,
-            responseText: `
-                <html><head>
-                <title>the Guardian</title>
-                </head><body>Hello</body></html>
-            `
+            url: '/api/open-graph*',
+            responseText: {title: null, description: null, siteName: null}
         });
 
-        openGraph('http://theguardian.com/page').then(response => {
-            expect(response).toEqual({
-                title: 'the Guardian'
-            });
-        })
-        .then(done)
-        .catch(done.fail);
+        openGraph('https://theguardian.com/').then(response => {
+            expect(response).toEqual({title: undefined});
+        }).then(done).catch(done.fail);
     });
 
     it('handles failures', function (done) {
-        this.scope({
-            url: '/http/proxy/*',
-            status: 404,
-            responseText: `
-                <html><head>
-                <title>the Guardian</title>
-                </head><body>Hello</body></html>
-            `
-        });
+        this.scope({url: '/api/open-graph*', status: 404});
 
-        openGraph('http://theguardian.com/page')
+        openGraph('https://example.com/')
         .then(done.fail)
         .catch(error => {
             expect(error.message).toMatch(/unable to fetch/i);

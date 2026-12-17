@@ -5,8 +5,6 @@ import alert from 'utils/alert';
 import mediator from 'utils/mediator';
 import {validateImageSrc, validateImageEvent} from 'utils/validate-image-src';
 
-const rxScriptStriper = new RegExp(/<script.*/gi);
-
 export default class Editor extends BaseClass {
     static create(opts, article, all, defaults = {}) {
         if (opts.editable) {
@@ -140,7 +138,7 @@ export default class Editor extends BaseClass {
     }
 
     writeText(value) {
-        this.meta(value === this.field() ? undefined : value.replace(rxScriptStriper, ''));
+        this.meta(value === this.field() ? undefined : value);
     }
 
     validateImage(params) {

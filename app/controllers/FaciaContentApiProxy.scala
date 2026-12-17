@@ -6,7 +6,9 @@ import com.gu.contentapi.client.{IAMEncoder, IAMSigner}
 import story_packages.metrics.FaciaToolMetrics
 import story_packages.model.Cached
 import play.api.libs.ws.WSClient
+import play.api.libs.json.Json
 import play.api.mvc._
+import org.apache.pekko.stream.Materializer
 import conf.ApplicationConfiguration
 import software.amazon.awssdk.auth.credentials.{AwsCredentialsProviderChain, ProfileCredentialsProvider}
 import software.amazon.awssdk.regions.Region
@@ -15,11 +17,12 @@ import software.amazon.awssdk.services.sts.auth.StsAssumeRoleCredentialsProvider
 import software.amazon.awssdk.services.sts.model.AssumeRoleRequest
 import story_packages.switchboard.SwitchManager
 import story_packages.util.ContentUpgrade.rewriteBody
+import story_packages.services.{OpenGraph, OpenGraphData}
 
 import scala.concurrent.ExecutionContext.Implicits.global
 
 
-class FaciaContentApiProxy(config: ApplicationConfiguration, components: ControllerComponents, wsClient: WSClient) extends StoryPackagesBaseController(config, components, wsClient) with PanDomainAuthActions {
+class FaciaContentApiProxy(config: ApplicationConfiguration, components: ControllerComponents, wsClient: WSClient, materializer: Materializer) extends StoryPackagesBaseController(config, components, wsClient) with PanDomainAuthActions {
 
   implicit class string2encodings(s: String) {
     lazy val urlEncoded: String = URLEncoder.encode(s, "utf-8")
@@ -84,14 +87,25 @@ class FaciaContentApiProxy(config: ApplicationConfiguration, components: Control
     }
   }
 
-  def http(url: String): Action[AnyContent] = APIAuthAction.async { request =>
-    FaciaToolMetrics.ProxyCount.increment()
-    Logger.info(s"Proxying http request to: $url")
+  def http(url: String): Action[AnyContent] = APIAuthAction { request =>
+    Gone("This endpoint has been removed").as("text/plain")
+      .withHeaders("X-Content-Type-Options" -> "nosniff")
+  }
 
-    wsClient.url(url).get().map { response =>
-      Cached(60) {
-        Ok(response.body).as("text/html")
-      }
+  def openGraph(url: String): Action[AnyContent] = APIAuthAction.async { request =>
+    FaciaToolMetrics.ProxyCount.increment()
+    OpenGraph.fetch(url, wsClient)(global, materializer).map { data =>
+      Ok(Json.toJson(data)(OpenGraphData.writes)).withHeaders("X-Content-Type-Options" -> "nosniff")
+    }.recover {
+      case e: OpenGraph.InvalidDestination =>
+        Logger.warn(s"Invalid Open Graph destination: ${e.getMessage}")
+        BadRequest("Invalid destination")
+      case e: java.io.IOException =>
+        Logger.warn(s"Open Graph lookup failed: ${e.getMessage}")
+        BadGateway("Unable to fetch page")
+      case e: java.util.concurrent.TimeoutException =>
+        Logger.warn(s"Open Graph lookup timed out: ${e.getMessage}")
+        BadGateway("Unable to fetch page")
     }
   }
 

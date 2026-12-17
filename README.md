@@ -43,7 +43,7 @@ dev-nginx setup-app ./nginx/mapping.yml
 Open the repository in your IDE and reopen it in the dev container (in VS Code:
 *Dev Containers: Reopen in Container*). On first creation the container installs the
 pinned tools via `mise`, installs `grunt-cli` and `jspm`, and configures the JSPM GitHub
-registry. 
+registry.
 
 The container sets `DEVCONTAINER=true` and forwards port `9000` to your host. `nginx` is
 *not* configured inside the container - it should have been set up on the host in the step 1.

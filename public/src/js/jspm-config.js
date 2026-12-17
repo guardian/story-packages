@@ -21,6 +21,7 @@ System.config({
     "clean-css": "npm:clean-css@3.4.12",
     "core-js": "npm:core-js@1.2.6",
     "css": "github:systemjs/plugin-css@0.1.20",
+    "dompurify": "npm:dompurify@3.5.1",
     "es5-shim": "github:es-shims/es5-shim@4.5.8",
     "font-awesome": "npm:font-awesome@4.5.0",
     "grid-util-js": "npm:grid-util-js@1.0.5",
@@ -120,6 +121,9 @@ System.config({
     },
     "npm:core-util-is@1.0.2": {
       "buffer": "github:jspm/nodelibs-buffer@0.1.0"
+    },
+    "npm:dompurify@3.5.1": {
+      "process": "github:jspm/nodelibs-process@0.1.2"
     },
     "npm:font-awesome@4.5.0": {
       "css": "github:systemjs/plugin-css@0.1.20"
